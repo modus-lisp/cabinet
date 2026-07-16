@@ -23,6 +23,8 @@
    #:stat #:exists-p #:file-type #:file-size
    #:stat-ino #:stat-type #:stat-mode #:stat-nlink #:stat-size
    #:stat-mtime #:stat-ctime #:stat-parent
+   ;; byte<->string (portable UTF-8 codec)
+   #:string->utf8 #:utf8->string
    ;; conditions
    #:cabinet-error #:cabinet-error-path
    #:cabinet-error-detail
