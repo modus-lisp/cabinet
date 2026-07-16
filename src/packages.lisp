@@ -20,7 +20,7 @@
    ;; links
    #:link #:symlink #:readlink #:rename
    ;; metadata / queries
-   #:stat #:exists-p #:file-type #:file-size
+   #:stat #:exists-p #:file-type #:file-size #:chmod
    #:stat-ino #:stat-type #:stat-mode #:stat-nlink #:stat-size
    #:stat-mtime #:stat-ctime #:stat-parent
    ;; byte<->string (portable UTF-8 codec)

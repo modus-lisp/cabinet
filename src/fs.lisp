@@ -487,6 +487,13 @@
                   :nlink (inode-nlink n) :size (inode-size n)
                   :mtime (inode-mtime n) :ctime (inode-ctime n) :parent (inode-parent n)))))
 
+(defun chmod (fs path mode)
+  "Set PATH's permission bits to MODE (an integer).  Returns MODE."
+  (with-write (txn fs)
+    (let* ((ino (path-ino txn path)) (n (require-inode txn ino path)))
+      (setf (inode-mode n) mode (inode-ctime n) (now)) (put-inode txn ino n)
+      mode)))
+
 (defun exists-p (fs path)
   "True if PATH resolves to something."
   (with-read (txn fs)
