@@ -80,7 +80,8 @@ read-file / write-file            byte I/O at an offset; write extends & creates
 append-file / truncate-file       append; grow (sparse) or shrink
 link / symlink / readlink         hard links; symbolic links
 rename                            move/replace, POSIX-ish type rules, cycle-safe
-stat / exists-p / file-type / file-size
+stat / exists-p / file-type / file-size / chmod
+string->utf8 / utf8->string        the portable name codec, for byte<->string
 ```
 
 Every mutating call is one atomic transaction. Paths are absolute (a leading `/`
