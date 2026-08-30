@@ -42,4 +42,4 @@ jobs:
         working-directory: cabinet
         env:
           CL_SOURCE_REGISTRY: '(:source-registry (:tree "${{ github.workspace }}/") (:exclude "vendor") (:exclude "deps") :inherit-configuration)'
-        run: sbcl --dynamic-space-size 3072 --non-interactive --eval '(require :asdf)' --load test/oracle.lisp
+        run: sbcl --dynamic-space-size 3072 --non-interactive --eval '(require :asdf)' --eval '(asdf:load-system "cabinet")' --load test/oracle.lisp
