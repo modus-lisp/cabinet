@@ -130,18 +130,27 @@
 
 ;;; ---- lifecycle -------------------------------------------------------------
 
-(defun mount (path &key cache-bytes)
+(defun mount (path &key cache-bytes device)
   "Open an existing cabinet filesystem at PATH (a file, or NIL for a fresh in-RAM
-   store).  Signals corrupt-fs if PATH holds no superblock."
-  (let* ((store (pt:open-store path :cache-bytes cache-bytes))
+   store), or on DEVICE (a pagetree device: a disk partition, say).  Signals
+   corrupt-fs if it holds no superblock."
+  (let* ((store (pt:open-store path :cache-bytes cache-bytes :device device))
          (bs (pt:with-read-txn (txn store) (sb-block-size (get-super txn)))))
     (%make-fs :store store :block-size bs)))
 
-(defun format-fs (path &key (block-size 4096) cache-bytes)
+(defun format-fs (path &key (block-size 4096) cache-bytes device)
   "Create a fresh, empty cabinet filesystem at PATH (overwriting any existing file;
-   PATH NIL = in-RAM).  Returns a mounted FS with just a root directory."
-  (when (and path (probe-file path)) (delete-file path))
-  (let ((store (pt:open-store path :cache-bytes cache-bytes)))
+   PATH NIL = in-RAM), or on DEVICE, whose previous contents are abandoned.
+   Returns a mounted FS with just a root directory."
+  (when (and path (not device) (probe-file path)) (delete-file path))
+  (when device
+    ;; Zero both meta slots, or a previous store on the device would simply be
+    ;; reopened and its files would survive the format.
+    (let ((zeros (make-array (pagetree.device:dev-page-size device)
+                             :element-type '(unsigned-byte 8) :initial-element 0)))
+      (pagetree.device:dev-write-page device 0 zeros)
+      (pagetree.device:dev-write-page device 1 zeros)))
+  (let ((store (pt:open-store path :cache-bytes cache-bytes :device device)))
     (pt:with-write-txn (txn store)
       (put-super txn (make-sb :block-size block-size))
       (let ((tm (now)))

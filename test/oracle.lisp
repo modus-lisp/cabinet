@@ -319,6 +319,26 @@
 
 ;;; ---- entry point -----------------------------------------------------------
 
+(defun device-test ()
+  "cabinet on a partition of a RAM disk: format, write, remount through a fresh
+   device, then re-format and find it empty."
+  (multiple-value-bind (rd wr) (pagetree.device:make-ram-sectors 4096)
+    (flet ((dev () (pagetree.device:make-sector-device
+                    :read-sectors rd :write-sectors wr :base 64 :sectors 2048)))
+      (let ((fs (cab:format-fs nil :device (dev)))
+            (data (cab:string->utf8 "(defun on-a-partition () :yes)")))
+        (cab:make-directories fs "/a/b")
+        (cab:write-file fs "/a/b/c.lisp" data)
+        (cab:unmount fs)
+        (let ((fs (cab:mount nil :device (dev))))
+          (check (equalp (cab:read-file fs "/a/b/c.lisp") data)
+                  "device: file survives remount through a fresh device")
+          (cab:unmount fs))
+        (let ((fs (cab:format-fs nil :device (dev))))
+          (check (not (cab:exists-p fs "/a"))
+                  "device: format-fs abandons the previous contents")
+          (cab:unmount fs))))))
+
 (defun run-tests ()
   (setf *checks* 0 *fails* 0 *seed* 88172645463325252)
   (format t "~&[cabinet differential oracle]~%")
@@ -332,6 +352,8 @@
     (cab:unmount fs))
   (format t "[persistence round trip: 1500 steps on a real file, unmount, remount]~%")
   (persistence-check)
+  (format t "[on a partition of a RAM disk]~%")
+  (device-test)
   (format t "----------------------------------~%")
   (format t "checks: ~d   failures: ~d   => ~a~%" *checks* *fails*
           (if (zerop *fails*) "PASS" "FAIL"))
