@@ -20,7 +20,8 @@ modus on Raspberry-Pi-class hardware."
     ((:file "packages")
      (:file "utf8")
      (:file "codec")
-     (:file "fs")))))
+     (:file "fs"))))
+  :in-order-to ((asdf:test-op (asdf:test-op "cabinet/test"))))
 
 (asdf:defsystem :cabinet/test
   :description "Differential-oracle test suite for cabinet."
@@ -29,4 +30,8 @@ modus on Raspberry-Pi-class hardware."
   :components
   ((:module "test"
     :serial t
-    :components ((:file "oracle")))))
+    :components ((:file "oracle"))))
+  ;; RUN-TESTS returns NIL on a failure, and test-op ignores what PERFORM returns: signal.
+  :perform (asdf:test-op (o c)
+             (unless (uiop:symbol-call '#:cabinet/test '#:run-tests)
+               (error "cabinet: test failures"))))

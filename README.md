@@ -104,14 +104,16 @@ Depends only on **pagetree** (found via ASDF). Pure ANSI CL otherwise.
 (asdf:load-system "cabinet")
 ```
 
-Run the differential oracle (exits non-zero on any failure):
+Run the differential oracle (exits non-zero on any failure; about a second):
 
 ```sh
-./run-tests.sh
+bin/test
 ```
 
-or from a REPL: `(asdf:load-system "cabinet/test")` then
-`(cabinet/test:run-tests)` — returns `T` iff every check passes.
+`bin/test` is a Lisp file that runs on `$LISP` (default `sbcl`): `LISP=modus bin/test`.
+It finds pagetree beside this checkout. From a REPL: `(asdf:test-system "cabinet")`,
+which signals on a failure, or `(cabinet/test:run-tests)`, which returns `T` iff every
+check passes.
 
 ## License
 
